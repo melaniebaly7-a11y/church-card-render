@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carte Membre</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px}
+    .card{width:100%;max-width:380px;background:#ffffff;color:#0f172a;border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+    .badge{display:inline-block;background:#e2e8f0;color:#0f172a;font-weight:700;padding:6px 12px;border-radius:999px;font-size:13px;letter-spacing:.04em}
+    h1{margin:14px 0 6px;font-size:22px}
+    .meta{color:#475569;font-size:14px;margin:4px 0}
+    .qr{margin:20px auto;display:flex;justify-content:center}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+    button{border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;font-size:14px}
+    .primary{background:#16a34a;color:#fff}
+    .secondary{background:#334155;color:#fff}
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <span class="badge" id="code">MEMBRE</span>
+    <h1 id="nom">Nom du membre</h1>
+    <div class="meta" id="tel"></div>
+    <div class="meta" id="sub1"></div>
+    <div class="meta" id="sub2"></div>
+    <div class="qr"><canvas id="qrCanvas"></canvas></div>
+  </div>
+  <div class="actions">
+    <button class="primary" onclick="downloadPng()">Télécharger PNG</button>
+    <button class="secondary" onclick="window.print()">Imprimer / PDF</button>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const code = q.get('code') || 'MEMBRE';
+    const nom  = q.get('nom')  || 'Membre';
+    const tel  = q.get('tel')  || '';
+    const sub1 = q.get('sub1') || '';
+    const sub2 = q.get('sub2') || '';
+    document.getElementById('code').textContent = code;
+    document.getElementById('nom').textContent  = nom;
+    document.getElementById('tel').textContent  = tel ? 'Tél : ' + tel : '';
+    document.getElementById('sub1').textContent = sub1;
+    document.getElementById('sub2').textContent = sub2;
+    QRCode.toCanvas(document.getElementById('qrCanvas'), code, { width: 190, margin: 1 });
+    function downloadPng() {
+      const card = document.getElementById('card');
+      const qr = document.getElementById('qrCanvas');
+      const c = document.createElement('canvas');
+      c.width = 800; c.height = 1050;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(nom, 400, 140);
+      ctx.font = 'bold 32px monospace'; ctx.fillStyle = '#16a34a';
+      ctx.fillText(code, 400, 210);
+      ctx.fillStyle = '#334155'; ctx.font = '28px sans-serif';
+      if (tel) ctx.fillText(tel, 400, 270);
+      if (sub1) ctx.fillText(sub1, 400, 320);
+      if (sub2) ctx.fillText(sub2, 400, 365);
+      ctx.drawImage(qr, 220, 430, 360, 360);
+      const a = document.createElement('a');
+      a.download = 'carte_' + code + '.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+    }
+  </script>
+</body>
+</html>
